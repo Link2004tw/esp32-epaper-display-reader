@@ -4,10 +4,15 @@
 *.blu
 chat.json
 
-# Font build artifacts (keep Arabi12pt7b.h and generate_arabic_font.py tracked)
+# Font build artifacts (the Arabic font tooling was removed in the code refactor;
+# keep ignoring these in case it returns)
 NotoNaskhArabic.zip
 arabic_subset.ttf
 font_extracted/
+
+# Extractor pipeline scratch outputs (scripts stay tracked, book data does not)
+extractor_pipeline/**/*.txt
+extractor_pipeline/**/*.pdf
 
 # OS
 .DS_Store

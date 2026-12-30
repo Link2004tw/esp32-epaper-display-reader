@@ -631,9 +631,8 @@ void drawReadingPage() {
   if (f) {
     fileOk = true;
     int charsToSkip = (currentPage - 1) * CHARS_PER_PAGE;
-    int charCount   = 0;
-    while (f.available() && charCount < charsToSkip) { f.read(); charCount++; }
-    charCount = 0;
+    if (charsToSkip > 0) f.seek((uint32_t)charsToSkip);  // O(1) instead of byte-by-byte reads
+    int charCount = 0;
     while (f.available() && charCount < CHARS_PER_PAGE) {
       char c = f.read(); charCount++;
       if (c == '\r') continue;
@@ -641,6 +640,10 @@ void drawReadingPage() {
     }
     f.close();
   }
+
+  // Compute footer once (hasBookmark does file I/O; keep it out of the redraw loop)
+  String footer = "L:back R:Pg Hold:Bk";
+  if (hasBookmark(currentBook, currentPage)) footer = "* " + footer;
 
   display.firstPage();
   do {
@@ -711,8 +714,6 @@ void drawReadingPage() {
       }
     }
 
-    String footer = "L:back R:Pg Hold:Bk";
-    if (hasBookmark(currentBook, currentPage)) footer = "* " + footer;
     drawScreenFooter(footer.c_str());
     display.setFont(&FreeMono9pt7b);
     display.setTextColor(fg);
@@ -970,6 +971,7 @@ void setupServer() {
     }
     String filename = "/" + req->getParam("file")->value();
     int    pageNum  = req->getParam("page")->value().toInt();
+    if (pageNum < 1) pageNum = 1;
     File bookFile = openBookFile(filename, "r");
     if (!bookFile) {
       req->send(404, "application/json", "{\"error\":\"book not found\"}");
@@ -977,10 +979,10 @@ void setupServer() {
     }
     int    startPos    = (pageNum - 1) * CHARS_PER_PAGE;
     String pageContent = "";
+    if (startPos > 0) bookFile.seek((uint32_t)startPos);  // O(1) instead of byte-by-byte reads
     int    pos         = 0;
-    while (bookFile.available() && pos < startPos + CHARS_PER_PAGE) {
+    while (bookFile.available() && pos < CHARS_PER_PAGE) {
       char c = bookFile.read(); pos++;
-      if (pos <= startPos) continue;
       if (c == '\n' || c == '\r') pageContent += ' ';
       else                        pageContent += c;
     }
