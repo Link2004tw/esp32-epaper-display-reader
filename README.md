@@ -4,6 +4,8 @@
 
 # ESP32 E-Paper Display Reader
 
+**Live interactive demo:** [link2004tw.github.io/projects/esp32-epaper-display-reader/](https://link2004tw.github.io/projects/esp32-epaper-display-reader/) — browser mockup of the e-paper reader UI (not the ESP32 firmware).
+
 A portable ESP32-powered e-paper reading device with a web-based interface for transferring and reading text content. Books and system files are stored on the device's internal flash (LittleFS).
 
 ---
